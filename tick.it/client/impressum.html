@@ -10,7 +10,20 @@
     <script>
       // Apply theme immediately before any rendering
       (function () {
-        const theme = localStorage.getItem('tick-it-theme') || 'light';
+        // Gleiche Logik wie getCurrentTheme() in theme.ts
+        let theme = null;
+        try {
+          theme = localStorage.getItem('tick-it-theme');
+        } catch (e) {}
+        if (
+          theme !== 'light' &&
+          theme !== 'dark' &&
+          theme !== 'high-contrast'
+        ) {
+          theme = window.matchMedia('(prefers-contrast: more)').matches
+            ? 'high-contrast'
+            : 'light';
+        }
         document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>
@@ -60,8 +73,10 @@
 
     <div class="main">
       <h1>Legal Notice</h1>
-      <div>Tara Dethlefsen & Philipp Wisser</div>
-      <div class="italic">Optionales Projekt für Interaktive Systeme 2026</div>
+      <div>Tara Dethlefsen, Lara Senger & Philipp Wisser</div>
+      <div class="italic">
+        Projekt für Usability- und UX-Engineering 2026/27
+      </div>
     </div>
 
     <ul class="navigation">
