@@ -88,12 +88,17 @@ export function createCard(item: Item) {
 }
 
 async function loadCards() {
+  // Listener immer registrieren, damit das Modal auch ohne Backend bedienbar bleibt
+  initModalListeners(allItems);
+
   const items = await fetchGet();
-  if (!items) return;
+  if (!items) {
+    alert('Server nicht erreichbar!');
+    return;
+  }
 
   allItems = items;
   setAllItems(allItems); // Overlay synchronisieren
-  initModalListeners(allItems);
 
   for (const item of items) {
     createCard(item);

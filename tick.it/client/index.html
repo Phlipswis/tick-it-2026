@@ -10,7 +10,20 @@
     <script>
       // Apply theme immediately before any rendering
       (function () {
-        const theme = localStorage.getItem('tick-it-theme') || 'light';
+        // Gleiche Logik wie getCurrentTheme() in theme.ts
+        let theme = null;
+        try {
+          theme = localStorage.getItem('tick-it-theme');
+        } catch (e) {}
+        if (
+          theme !== 'light' &&
+          theme !== 'dark' &&
+          theme !== 'high-contrast'
+        ) {
+          theme = window.matchMedia('(prefers-contrast: more)').matches
+            ? 'high-contrast'
+            : 'light';
+        }
         document.documentElement.setAttribute('data-theme', theme);
       })();
     </script>

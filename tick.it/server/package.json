@@ -5,21 +5,25 @@
   "type": "module",
   "scripts": {
     "dev": "cross-env NODE_ENV=development ts-node src/main.ts",
-    "dev:prod": "cross-env NODE_ENV=production ts-node src/main.ts"
+    "dev:prod": "cross-env NODE_ENV=production ts-node src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint ."
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.2",
     "@types/express": "^5.0.6",
     "@types/json-server": "^0.14.8",
     "@types/node": "^25.0.3",
-    "@typescript-eslint/eslint-plugin": "^8.50.0",
-    "@typescript-eslint/parser": "^8.50.0",
     "cross-env": "^10.1.0",
     "dotenv": "^16.6.1",
     "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.14.0",
     "prettier": "^3.7.4",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
   },
   "dependencies": {
     "express": "^5.2.1",

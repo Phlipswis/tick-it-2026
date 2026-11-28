@@ -1,5 +1,2 @@
-ignoredBuiltDependencies:
-  - esbuild
-
-onlyBuiltDependencies:
-  - esbuild
+allowBuilds:
+  esbuild: true

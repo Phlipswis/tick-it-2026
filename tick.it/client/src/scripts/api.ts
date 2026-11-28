@@ -1,6 +1,13 @@
 import type { Item } from './item.ts';
 
-const DEFAULT_URL = import.meta.env.VITE_BACKEND_URL || 'http://127.0.0.1:3001';
+// Ohne VITE_BACKEND_URL wird das Backend auf demselben Host wie das Frontend erwartet (Port 3001).
+// So funktioniert der Netzwerkbetrieb, ohne die eigene IPv4 eintragen zu müssen.
+const backendHost =
+  window.location.hostname && window.location.hostname !== 'localhost'
+    ? window.location.hostname
+    : '127.0.0.1';
+const DEFAULT_URL =
+  import.meta.env.VITE_BACKEND_URL || `http://${backendHost}:3001`;
 
 // CREATE: Neues Item an den Server senden
 export async function fetchPost(item: Omit<Item, 'id'>): Promise<Item> {
