@@ -115,6 +115,29 @@ header {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* Header mit Boardname: Grid, damit der Name exakt mittig steht und bei
+   wenig Platz gekürzt wird, statt Logo oder Theme-Buttons zu überlappen */
+header.header-with-title {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  gap: 1rem;
+}
+
+header.header-with-title .theme-switcher {
+  justify-self: end;
+}
+
+.board-name {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-color);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .logo-container {
   display: flex;
   align-items: center;
@@ -194,10 +217,22 @@ header {
 /* ------------------------ */
 
 @media (max-width: 768px) {
-  header {
+  header,
+  header.header-with-title {
+    display: flex;
     flex-direction: column;
     gap: 1rem;
     padding: 1rem;
+  }
+
+  .board-name {
+    max-width: 100%;
+    font-size: 1.25rem;
+  }
+
+  /* Header ist mit Boardname eine Zeile höher */
+  body:has(header.header-with-title) {
+    padding-top: 170px;
   }
 
   .header-logo {

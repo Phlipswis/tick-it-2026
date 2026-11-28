@@ -6,6 +6,7 @@ import {
   isPrioritaet,
   sortLaneOfCard,
 } from './board';
+import { getCurrentBoardId } from './boards';
 
 // ===== Hilfsfunktionen =====
 // "PW, mk ,, AB" -> ['PW', 'mk', 'AB']
@@ -141,10 +142,16 @@ cardForm?.addEventListener('submit', async (e) => {
 
   try {
     if (!editingCardId) {
-      // Neue Karte erstellen
+      // Neue Karte erstellen – gehört immer zum aktuell gewählten Board
+      const boardId = getCurrentBoardId();
+      if (boardId === null) {
+        alert('Error reaching server!');
+        return;
+      }
       const newItem: Omit<Item, 'id'> = {
         titel,
         lane: 'lane-backlog',
+        boardId,
         beschreibung: beschreibung || undefined,
         date: deadline || undefined,
         personen: personen.length > 0 ? personen : undefined,

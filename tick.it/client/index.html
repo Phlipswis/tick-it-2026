@@ -34,7 +34,7 @@
     <title>tick.it - Board</title>
   </head>
   <body>
-    <header>
+    <header class="header-with-title">
       <div class="logo-container">
         <img id="theme-logo" src="" alt="tick.it logo" class="header-logo" />
         <script>
@@ -51,6 +51,7 @@
           })();
         </script>
       </div>
+      <h1 id="board-name" class="board-name" aria-live="polite"></h1>
       <div class="theme-switcher">
         <button class="theme-btn" data-theme="light">Light</button>
         <button class="theme-btn" data-theme="dark">Dark</button>
@@ -75,6 +76,9 @@
     <div class="main">
       <div class="actions">
         <button id="addcard" class="addcard">Add Card</button>
+        <button id="change-board" class="addcard change-board" type="button">
+          Change Board
+        </button>
         <div id="trash" class="trash">Remove Card</div>
       </div>
 
@@ -173,6 +177,56 @@
             </button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Board Modal Overlay -->
+    <div
+      id="board-modal"
+      class="card-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="board-modal-title"
+    >
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="board-modal-title">Change Board</h2>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label" id="board-list-label">Select board</span>
+          <div
+            id="board-list"
+            class="board-list"
+            role="list"
+            aria-labelledby="board-list-label"
+          ></div>
+        </div>
+
+        <form id="board-form" class="form-group">
+          <label for="board-name-input">Create new board</label>
+          <div class="board-create">
+            <input
+              type="text"
+              id="board-name-input"
+              name="name"
+              required
+              maxlength="60"
+              placeholder="Board name..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-submit">Create</button>
+          </div>
+        </form>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-danger" id="delete-board-btn">
+            Delete current board
+          </button>
+          <button type="button" class="btn-cancel" id="close-board-btn">
+            Close
+          </button>
+        </div>
       </div>
     </div>
 

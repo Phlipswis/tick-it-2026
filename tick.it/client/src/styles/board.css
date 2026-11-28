@@ -21,8 +21,9 @@
   flex-wrap: wrap;
 }
 
-/* Add-Button */
-#addcard {
+/* Add-Button und Change-Board-Button (gleicher Stil) */
+#addcard,
+#change-board {
   padding: 0.75rem 1.5rem;
   border-radius: 0.5rem;
   border: none;
@@ -38,12 +39,14 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-#addcard:hover {
+#addcard:hover,
+#change-board:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
-#addcard:active {
+#addcard:active,
+#change-board:active {
   transform: translateY(0);
 }
 

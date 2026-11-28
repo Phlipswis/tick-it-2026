@@ -1,5 +1,6 @@
 // ===== Imports =====
 import type { Item } from '../models/item.ts';
+import type { Board } from '../models/board.ts';
 import { hostname, jsonPort } from '../main.ts';
 
 // ===== Re-Exports =====
@@ -100,4 +101,74 @@ export async function deleteItem(id: string): Promise<void> {
       `HTTP error! status: ${response.status}, body: ${errorText}`,
     );
   }
+}
+
+// ===== Hilfsfunktion für Requests an json-server =====
+/**
+ * Sends a request to json-server (with the required User-Agent header).
+ * @param path - Path relative to json-server, e.g. '/boards'
+ * @param init - Optional fetch options
+ * @returns The parsed JSON response
+ */
+async function jsonServerRequest<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<T> {
+  const response = await fetch(`http://${hostname}:${jsonPort}${path}`, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': 'node',
+      ...init.headers,
+    },
+  });
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(
+      `HTTP error! status: ${response.status}, body: ${errorText}`,
+    );
+  }
+  return (await response.json()) as T;
+}
+
+// ===== GET: Items eines Boards =====
+/**
+ * Returns all items that belong to the given board.
+ * Filtered here (not via json-server query) to avoid number/string mismatches.
+ * @param boardId - ID des Boards
+ */
+export async function getItemsByBoard(boardId: string): Promise<Item[]> {
+  const items = await jsonServerRequest<Item[]>('/items');
+  return items.filter((item) => String(item.boardId) === boardId);
+}
+
+// ===== GET: Alle Boards =====
+export async function getAllBoards(): Promise<Board[]> {
+  return jsonServerRequest<Board[]>('/boards');
+}
+
+// ===== CREATE: Neues Board =====
+/**
+ * Creates a new board.
+ * @param name - Name des Boards
+ * @returns The created board including its id
+ */
+export async function createBoard(name: string): Promise<Board> {
+  return jsonServerRequest<Board>('/boards', {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  });
+}
+
+// ===== DELETE: Board inklusive aller Karten löschen =====
+/**
+ * Deletes all items of a board first, then the board itself.
+ * @param id - ID des Boards
+ */
+export async function deleteBoard(id: string): Promise<void> {
+  const items = await getItemsByBoard(id);
+  for (const item of items) {
+    await deleteItem(String(item.id));
+  }
+  await jsonServerRequest<unknown>(`/boards/${id}`, { method: 'DELETE' });
 }

@@ -7,10 +7,14 @@ import { JsonService } from '../services/jsonServer.service.ts';
  * Controller für Item-Requests
  */
 export class ItemController {
-  // ===== GET: Alle Items =====
-  public async getItem(_request: Request, response: Response) {
+  // ===== GET: Alle Items (optional gefiltert mit ?boardId=) =====
+  public async getItem(request: Request, response: Response) {
     try {
-      const items: Item[] = await JsonService.getAllItems();
+      const { boardId } = request.query;
+      const items: Item[] =
+        typeof boardId === 'string'
+          ? await JsonService.getItemsByBoard(boardId)
+          : await JsonService.getAllItems();
       response.status(200).json(items);
     } catch (error) {
       console.error('GET Error:', error);
@@ -22,6 +26,17 @@ export class ItemController {
   public async createItem(request: Request, response: Response) {
     try {
       console.log('POST Request Body:', request.body);
+
+      // Karte muss zu einem existierenden Board gehören
+      const boards = await JsonService.getAllBoards();
+      const boardExists = boards.some(
+        (board) => String(board.id) === String(request.body?.boardId),
+      );
+      if (!boardExists) {
+        response.status(400).json({ message: 'Invalid or missing boardId' });
+        return;
+      }
+
       const jsonPayload = JSON.stringify(request.body);
       const jsonServerResponse = await JsonService.createItem(jsonPayload);
       console.log('JSON Server Response:', jsonServerResponse);

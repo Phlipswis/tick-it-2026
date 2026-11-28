@@ -1,4 +1,4 @@
-import type { Item } from './item.ts';
+import type { Board, Item } from './item.ts';
 
 // Ohne VITE_BACKEND_URL wird das Backend auf demselben Host wie das Frontend erwartet (Port 3001).
 // So funktioniert der Netzwerkbetrieb, ohne die eigene IPv4 eintragen zu müssen.
@@ -29,10 +29,12 @@ export async function fetchPost(item: Omit<Item, 'id'>): Promise<Item> {
   }
 }
 
-// READ: Items vom Server abrufen
-export async function fetchGet(url: string = `${DEFAULT_URL}/api/items`) {
+// READ: Items eines Boards vom Server abrufen
+export async function fetchGet(boardId: number) {
   try {
-    const response = await fetch(url);
+    const response = await fetch(
+      `${DEFAULT_URL}/api/items?boardId=${encodeURIComponent(boardId)}`,
+    );
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`);
     }
@@ -80,5 +82,44 @@ export async function fetchDelete(id: string | number): Promise<void> {
     }
   } catch (error) {
     console.error('Error while deleting:', error);
+  }
+}
+
+// ===== Boards =====
+
+// READ: Alle Boards abrufen (null, wenn der Server nicht erreichbar ist)
+export async function fetchBoards(): Promise<Board[] | null> {
+  try {
+    const response = await fetch(`${DEFAULT_URL}/api/boards`);
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`);
+    }
+    return (await response.json()) as Board[];
+  } catch (error) {
+    console.error('Error retrieving boards:', error);
+    return null;
+  }
+}
+
+// CREATE: Neues Board anlegen
+export async function fetchCreateBoard(name: string): Promise<Board> {
+  const response = await fetch(`${DEFAULT_URL}/api/boards`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+  if (!response.ok) {
+    throw new Error(`Error creating board: HTTP ${response.status}`);
+  }
+  return (await response.json()) as Board;
+}
+
+// DELETE: Board inklusive aller Karten löschen
+export async function fetchDeleteBoard(id: number): Promise<void> {
+  const response = await fetch(`${DEFAULT_URL}/api/boards/${id}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) {
+    throw new Error(`Error deleting board: HTTP ${response.status}`);
   }
 }

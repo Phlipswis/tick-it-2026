@@ -14,4 +14,5 @@ export type Item = {
   personen?: string[]; // Kürzel der zuständigen Personen
   prioritaet?: Prioritaet; // fehlt bei alten Karten -> gilt als 'normal'
   lane: Lane;
+  boardId: number; // Board, zu dem die Karte gehört
 };

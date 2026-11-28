@@ -58,7 +58,8 @@
   margin-bottom: 1.5rem;
 }
 
-.form-group label {
+.form-group label,
+.form-group .form-label {
   display: block;
   color: var(--text-color);
   margin-bottom: 0.5rem;
@@ -115,7 +116,8 @@
 }
 
 .btn-cancel,
-.btn-submit {
+.btn-submit,
+.btn-danger {
   padding: 0.75rem 1.5rem;
   border-radius: 0.5rem;
   border: none;
@@ -174,15 +176,91 @@
 /* ------------------------ */
 /*      Delete Button       */
 /* ------------------------ */
-#delete-btn {
+#delete-btn,
+.btn-danger {
   background-color: transparent;
   color: var(--danger-color);
   border: 2px solid var(--danger-color);
 }
 
-#delete-btn:hover {
+#delete-btn:hover,
+.btn-danger:hover {
   background-color: var(--danger-color);
   color: white;
+}
+
+/* Letztes Board kann nicht gelöscht werden */
+.btn-danger:disabled,
+.btn-danger:disabled:hover {
+  background-color: transparent;
+  color: var(--danger-color);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ------------------------ */
+/*      Board Modal         */
+/* ------------------------ */
+.board-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+
+.board-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.875rem;
+  border-radius: 0.5rem;
+  border: 2px solid var(--bg-color);
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-size: 1rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.board-option:hover,
+.board-option:focus-visible {
+  outline: none;
+  border-color: var(--element-highlight);
+}
+
+.board-option.active {
+  border-color: var(--element-highlight);
+  color: var(--text-highlight);
+  font-weight: 600;
+}
+
+.board-option-name {
+  overflow-wrap: anywhere;
+}
+
+/* Badge "Current" im Stil der Karten-Badges */
+.board-option-current {
+  flex-shrink: 0;
+  padding: 0.125rem 0.5rem;
+  border-radius: 0.25rem;
+  border: 1px solid currentColor;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.board-create {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.board-create input {
+  flex: 1;
+  min-width: 0;
 }
 
 /* ------------------------ */
@@ -203,7 +281,12 @@
   }
 
   .btn-cancel,
-  .btn-submit {
+  .btn-submit,
+  .btn-danger {
     width: 100%;
+  }
+
+  .board-create {
+    flex-direction: column;
   }
 }

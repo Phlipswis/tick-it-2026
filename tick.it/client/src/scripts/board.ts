@@ -2,6 +2,7 @@
 import { fetchGet, fetchPatch, fetchDelete } from './api';
 import type { Item, Lane, Prioritaet } from './item';
 import { openEditModal, initModalListeners, setAllItems } from './modal';
+import { initBoards } from './boards';
 
 // ===== Priorität =====
 const PRIORITAET_LABELS: Record<Prioritaet, string> = {
@@ -233,11 +234,13 @@ export function createCard(item: Item) {
   document.getElementById(item.lane)?.appendChild(card);
 }
 
-async function loadCards() {
-  // Listener immer registrieren, damit das Modal auch ohne Backend bedienbar bleibt
-  initModalListeners(allItems);
+// Karten eines Boards laden (ersetzt alle aktuell angezeigten Karten)
+export async function loadCards(boardId: number) {
+  document.querySelectorAll('.lane .card').forEach((card) => card.remove());
+  allItems = [];
+  setAllItems(allItems);
 
-  const items = await fetchGet();
+  const items = await fetchGet(boardId);
   if (!items) {
     alert('Error reaching server!');
     return;
@@ -268,4 +271,7 @@ trash?.addEventListener('drop', async (event: DragEvent) => {
 trash?.addEventListener('dragover', (e) => e.preventDefault());
 
 // ===== Initialisierung =====
-loadCards();
+// Listener einmalig registrieren, damit das Modal auch ohne Backend bedienbar bleibt
+initModalListeners(allItems);
+// Boards laden, aktuelles Board wählen und dessen Karten anzeigen
+initBoards();
