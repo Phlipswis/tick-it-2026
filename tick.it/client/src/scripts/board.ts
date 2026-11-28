@@ -48,11 +48,9 @@ function onDragStart(event: DragEvent) {
 // ===== Karten erzeugen & laden =====
 let allItems: Item[] = [];
 
-export function createCard(item: Item) {
-  const card = document.createElement('div');
-  card.id = item.id;
-  card.className = 'card';
-  card.draggable = true;
+// Inhalt einer Karte (neu) aufbauen – genutzt beim Erstellen und Bearbeiten
+export function renderCardContent(card: HTMLElement, item: Item) {
+  card.replaceChildren();
 
   // Titel
   const title = document.createElement('div');
@@ -68,18 +66,43 @@ export function createCard(item: Item) {
     card.appendChild(desc);
   }
 
-  // Deadline (optional)
-  if (item.date) {
+  // Footer: Deadline links, zuständige Personen rechts (beides optional)
+  const personen = item.personen ?? [];
+  if (item.date || personen.length > 0) {
     const footer = document.createElement('div');
     footer.className = 'card-footer';
 
-    const deadline = document.createElement('div');
-    deadline.className = 'card-deadline';
-    deadline.textContent = item.date;
+    if (item.date) {
+      const deadline = document.createElement('div');
+      deadline.className = 'card-deadline';
+      deadline.textContent = item.date;
+      footer.appendChild(deadline);
+    }
 
-    footer.appendChild(deadline);
+    if (personen.length > 0) {
+      const persons = document.createElement('div');
+      persons.className = 'card-persons';
+      persons.setAttribute('aria-label', 'Responsible persons');
+      for (const kuerzel of personen) {
+        const badge = document.createElement('span');
+        badge.className = 'card-person';
+        badge.textContent = kuerzel;
+        persons.appendChild(badge);
+      }
+      footer.appendChild(persons);
+    }
+
     card.appendChild(footer);
   }
+}
+
+export function createCard(item: Item) {
+  const card = document.createElement('div');
+  card.id = item.id;
+  card.className = 'card';
+  card.draggable = true;
+
+  renderCardContent(card, item);
 
   card.addEventListener('dragstart', onDragStart);
   card.addEventListener('click', () => openEditModal(item));
@@ -93,7 +116,7 @@ async function loadCards() {
 
   const items = await fetchGet();
   if (!items) {
-    alert('Server nicht erreichbar!');
+    alert('Error reaching server!');
     return;
   }
 

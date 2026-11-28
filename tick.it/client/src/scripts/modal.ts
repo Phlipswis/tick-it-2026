@@ -1,6 +1,15 @@
 import type { Item } from './item';
 import { fetchPost, fetchPatch, fetchDelete } from './api';
-import { createCard } from './board';
+import { createCard, renderCardContent } from './board';
+
+// ===== Hilfsfunktionen =====
+// "PW, mk ,, AB" -> ['PW', 'mk', 'AB']
+function parsePersonen(input: string): string[] {
+  return input
+    .split(',')
+    .map((kuerzel) => kuerzel.trim())
+    .filter((kuerzel) => kuerzel.length > 0);
+}
 
 // ===== DOM-Elemente =====
 const modal = document.getElementById('card-modal');
@@ -46,9 +55,14 @@ export function openEditModal(item: Item) {
     'card-deadline',
   ) as HTMLInputElement;
 
+  const personsInput = document.getElementById(
+    'card-persons',
+  ) as HTMLInputElement;
+
   if (titleInput) titleInput.value = item.titel;
   if (descInput) descInput.value = item.beschreibung || '';
   if (deadlineInput) deadlineInput.value = item.date || '';
+  if (personsInput) personsInput.value = (item.personen ?? []).join(', ');
 
   openModal();
 }
@@ -99,15 +113,7 @@ export function setAllItems(items: Item[]) {
 function updateCardDisplay(item: Item) {
   const card = document.getElementById(item.id);
   if (!card) return;
-
-  const titleDiv = card.querySelector('.card-title');
-  if (titleDiv) titleDiv.textContent = item.titel;
-
-  const descDiv = card.querySelector('.card-description');
-  if (descDiv) descDiv.textContent = item.beschreibung || '';
-
-  const deadlineDiv = card.querySelector('.card-deadline');
-  if (deadlineDiv) deadlineDiv.textContent = item.date ? item.date : '';
+  renderCardContent(card, item);
 }
 
 // ===== Form Submission =====
@@ -118,6 +124,7 @@ cardForm?.addEventListener('submit', async (e) => {
   const titel = formData.get('title') as string;
   const beschreibung = formData.get('description') as string;
   const deadline = formData.get('deadline') as string;
+  const personen = parsePersonen((formData.get('persons') as string) ?? '');
 
   if (!titel) return;
 
@@ -129,6 +136,7 @@ cardForm?.addEventListener('submit', async (e) => {
         lane: 'lane-backlog',
         beschreibung: beschreibung || undefined,
         date: deadline || undefined,
+        personen: personen.length > 0 ? personen : undefined,
       };
 
       const createdItem: Item = await fetchPost(newItem);
@@ -140,12 +148,14 @@ cardForm?.addEventListener('submit', async (e) => {
         titel,
         beschreibung,
         date: deadline || undefined,
+        personen, // leeres Array statt undefined, damit Entfernen gespeichert wird
       });
       const item = allItems.find((i) => i.id === editingCardId);
       if (item) {
         item.titel = titel;
         item.beschreibung = beschreibung || undefined;
         item.date = deadline || undefined;
+        item.personen = personen;
         updateCardDisplay(item);
       }
     }

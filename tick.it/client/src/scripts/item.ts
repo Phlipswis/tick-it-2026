@@ -9,5 +9,6 @@ export type Item = {
   titel: string;
   beschreibung?: string;
   date?: string;
+  personen?: string[]; // Kürzel der zuständigen Personen
   lane: Lane;
 };

@@ -130,9 +130,31 @@
 }
 
 .card-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin-top: 0.75rem;
   padding-top: 0.75rem;
   border-top: 1px solid color-mix(in srgb, var(--text-color) 30%, transparent);
+}
+
+/* Kürzel stehen rechts neben der Deadline (auch ohne Deadline rechtsbündig) */
+.card-persons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.card-person {
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid var(--element-highlight);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-highlight);
+  white-space: nowrap;
 }
 
 .card-deadline {
