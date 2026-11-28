@@ -1,7 +1,38 @@
 // ===== Imports =====
 import { fetchGet, fetchPatch, fetchDelete } from './api';
-import type { Item, Lane } from './item';
+import type { Item, Lane, Prioritaet } from './item';
 import { openEditModal, initModalListeners, setAllItems } from './modal';
+
+// ===== Priorität =====
+const PRIORITAET_LABELS: Record<Prioritaet, string> = {
+  hoch: 'High',
+  normal: 'Normal',
+  niedrig: 'Low',
+};
+
+const PRIORITAET_RANG: Record<Prioritaet, number> = {
+  hoch: 0,
+  normal: 1,
+  niedrig: 2,
+};
+
+export function isPrioritaet(value: unknown): value is Prioritaet {
+  return value === 'hoch' || value === 'normal' || value === 'niedrig';
+}
+
+// Sortierung: zuerst Priorität (hoch oben), dann Deadline (nächste oben),
+// Karten ohne Deadline ans Ende der jeweiligen Prioritätsgruppe
+function compareItems(a: Item, b: Item): number {
+  const rangDiff =
+    PRIORITAET_RANG[a.prioritaet ?? 'normal'] -
+    PRIORITAET_RANG[b.prioritaet ?? 'normal'];
+  if (rangDiff !== 0) return rangDiff;
+
+  if (a.date && b.date) return a.date.localeCompare(b.date); // YYYY-MM-DD
+  if (a.date) return -1;
+  if (b.date) return 1;
+  return 0;
+}
 
 // ===== DOM-Elemente =====
 const trash = document.getElementById('trash');
@@ -37,6 +68,9 @@ async function onDrop(event: DragEvent) {
   if (!card) return;
 
   event.currentTarget.appendChild(card);
+  const item = findItem(cardId);
+  if (item) item.lane = laneId;
+  sortLane(event.currentTarget);
   await fetchPatch(cardId, { lane: laneId });
 }
 
@@ -48,15 +82,50 @@ function onDragStart(event: DragEvent) {
 // ===== Karten erzeugen & laden =====
 let allItems: Item[] = [];
 
+// json-server vergibt numerische IDs, DOM-IDs sind Strings -> per String vergleichen
+function findItem(id: string): Item | undefined {
+  return allItems.find((item) => String(item.id) === id);
+}
+
+// Karten einer Spalte im DOM nach compareItems() neu anordnen
+function sortLane(lane: HTMLElement) {
+  const cards = Array.from(lane.querySelectorAll<HTMLElement>('.card'));
+  cards
+    .map((card) => ({ card, item: findItem(card.id) }))
+    .sort((a, b) => (a.item && b.item ? compareItems(a.item, b.item) : 0))
+    .forEach(({ card }) => lane.appendChild(card));
+}
+
+// Spalte neu sortieren, in der eine bestimmte Karte liegt
+export function sortLaneOfCard(cardId: string) {
+  const lane = document.getElementById(cardId)?.closest<HTMLElement>('.lane');
+  if (lane) sortLane(lane);
+}
+
 // Inhalt einer Karte (neu) aufbauen – genutzt beim Erstellen und Bearbeiten
 export function renderCardContent(card: HTMLElement, item: Item) {
   card.replaceChildren();
 
-  // Titel
+  // Kopfzeile: Titel links, Priorität rechts
+  const prioritaet = item.prioritaet ?? 'normal';
+  const header = document.createElement('div');
+  header.className = 'card-header';
+
   const title = document.createElement('div');
   title.className = 'card-title';
   title.textContent = item.titel;
-  card.appendChild(title);
+  header.appendChild(title);
+
+  const priority = document.createElement('span');
+  priority.className = `card-priority card-priority-${prioritaet}`;
+  priority.textContent = PRIORITAET_LABELS[prioritaet];
+  priority.setAttribute(
+    'aria-label',
+    `Priority: ${PRIORITAET_LABELS[prioritaet]}`,
+  );
+  header.appendChild(priority);
+
+  card.appendChild(header);
 
   // Beschreibung (optional)
   if (item.beschreibung) {
@@ -126,6 +195,7 @@ async function loadCards() {
   for (const item of items) {
     createCard(item);
   }
+  lanes.forEach(sortLane);
 }
 
 // ===== Karten löschen =====
@@ -137,7 +207,7 @@ trash?.addEventListener('drop', async (event: DragEvent) => {
   document.getElementById(cardId)?.remove();
   await fetchDelete(cardId);
 
-  allItems = allItems.filter((item) => item.id !== cardId);
+  allItems = allItems.filter((item) => String(item.id) !== cardId);
   setAllItems(allItems);
 });
 

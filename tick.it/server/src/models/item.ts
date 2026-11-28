@@ -4,11 +4,14 @@ export type Lane =
   | 'lane-review'
   | 'lane-done';
 
+export type Prioritaet = 'hoch' | 'normal' | 'niedrig';
+
 export type Item = {
   id: string;
   titel: string;
   beschreibung?: string;
   date?: string;
   personen?: string[]; // Kürzel der zuständigen Personen
+  prioritaet?: Prioritaet; // fehlt bei alten Karten -> gilt als 'normal'
   lane: Lane;
 };

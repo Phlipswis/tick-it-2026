@@ -1,6 +1,11 @@
 import type { Item } from './item';
 import { fetchPost, fetchPatch, fetchDelete } from './api';
-import { createCard, renderCardContent } from './board';
+import {
+  createCard,
+  renderCardContent,
+  isPrioritaet,
+  sortLaneOfCard,
+} from './board';
 
 // ===== Hilfsfunktionen =====
 // "PW, mk ,, AB" -> ['PW', 'mk', 'AB']
@@ -58,8 +63,12 @@ export function openEditModal(item: Item) {
   const personsInput = document.getElementById(
     'card-persons',
   ) as HTMLInputElement;
+  const priorityInput = document.getElementById(
+    'card-priority',
+  ) as HTMLSelectElement;
 
   if (titleInput) titleInput.value = item.titel;
+  if (priorityInput) priorityInput.value = item.prioritaet ?? 'normal';
   if (descInput) descInput.value = item.beschreibung || '';
   if (deadlineInput) deadlineInput.value = item.date || '';
   if (personsInput) personsInput.value = (item.personen ?? []).join(', ');
@@ -125,6 +134,8 @@ cardForm?.addEventListener('submit', async (e) => {
   const beschreibung = formData.get('description') as string;
   const deadline = formData.get('deadline') as string;
   const personen = parsePersonen((formData.get('persons') as string) ?? '');
+  const priorityValue = formData.get('priority');
+  const prioritaet = isPrioritaet(priorityValue) ? priorityValue : 'normal';
 
   if (!titel) return;
 
@@ -137,26 +148,32 @@ cardForm?.addEventListener('submit', async (e) => {
         beschreibung: beschreibung || undefined,
         date: deadline || undefined,
         personen: personen.length > 0 ? personen : undefined,
+        prioritaet,
       };
 
       const createdItem: Item = await fetchPost(newItem);
       allItems.push(createdItem);
       createCard(createdItem);
+      sortLaneOfCard(String(createdItem.id));
     } else {
       // Karte bearbeiten
       await fetchPatch(editingCardId, {
         titel,
         beschreibung,
-        date: deadline || undefined,
+        // '' statt undefined, damit eine gelöschte Deadline auch gespeichert wird
+        date: deadline,
         personen, // leeres Array statt undefined, damit Entfernen gespeichert wird
+        prioritaet,
       });
-      const item = allItems.find((i) => i.id === editingCardId);
+      const item = allItems.find((i) => String(i.id) === String(editingCardId));
       if (item) {
         item.titel = titel;
         item.beschreibung = beschreibung || undefined;
         item.date = deadline || undefined;
         item.personen = personen;
+        item.prioritaet = prioritaet;
         updateCardDisplay(item);
+        sortLaneOfCard(String(item.id));
       }
     }
 
