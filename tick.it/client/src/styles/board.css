@@ -51,8 +51,8 @@
 #trash {
   padding: 0.75rem 1.5rem;
   border-radius: 0.5rem;
-  border: 2px solid #ef4444;
-  color: #ef4444;
+  border: 2px solid var(--danger-color);
+  color: var(--danger-color);
   background: transparent;
   cursor: pointer;
   display: flex;
@@ -64,7 +64,7 @@
 }
 
 #trash:hover {
-  background-color: #ef4444;
+  background-color: var(--danger-color);
   color: white;
 }
 
@@ -141,7 +141,7 @@
 }
 
 .card-priority-hoch {
-  color: var(--priority-high);
+  color: var(--danger-color);
 }
 
 .card-priority-normal {
@@ -193,6 +193,16 @@
   font-weight: 600;
   font-size: 0.875rem;
   color: var(--text-highlight);
+}
+
+/* Deadline morgen oder heute */
+.card-deadline-soon {
+  color: var(--deadline-soon);
+}
+
+/* Deadline abgelaufen: gleiches Rot wie das Prioritäts-Badge "High" */
+.card-deadline-overdue {
+  color: var(--danger-color);
 }
 
 /* ---------------------------- */

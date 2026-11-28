@@ -176,12 +176,12 @@
 /* ------------------------ */
 #delete-btn {
   background-color: transparent;
-  color: #ef4444;
-  border: 2px solid #ef4444;
+  color: var(--danger-color);
+  border: 2px solid var(--danger-color);
 }
 
 #delete-btn:hover {
-  background-color: #ef4444;
+  background-color: var(--danger-color);
   color: white;
 }
 

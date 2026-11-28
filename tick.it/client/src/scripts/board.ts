@@ -82,6 +82,58 @@ function onDragStart(event: DragEvent) {
 // ===== Karten erzeugen & laden =====
 let allItems: Item[] = [];
 
+// ===== Deadline-Status =====
+// Datum als YYYY-MM-DD in lokaler Zeit (toISOString() wäre UTC und kann einen Tag abweichen)
+function toLocalDateString(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+type DeadlineStatus = 'overdue' | 'soon' | null;
+
+// overdue: Deadline liegt in der Vergangenheit
+// soon:    Deadline ist heute oder morgen (einen Tag vor Ablauf)
+function getDeadlineStatus(date: string): DeadlineStatus {
+  const now = new Date();
+  const today = toLocalDateString(now);
+  const tomorrow = toLocalDateString(
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1),
+  );
+  if (date < today) return 'overdue';
+  if (date <= tomorrow) return 'soon';
+  return null;
+}
+
+const DEADLINE_STATUS_LABELS: Record<'overdue' | 'soon', string> = {
+  overdue: 'overdue',
+  soon: 'due soon',
+};
+
+// Farbklasse und Screenreader-Hinweis einer Deadline setzen
+function applyDeadlineStatus(deadline: HTMLElement) {
+  const date = deadline.dataset.date;
+  if (!date) return;
+  const status = getDeadlineStatus(date);
+
+  deadline.classList.toggle('card-deadline-overdue', status === 'overdue');
+  deadline.classList.toggle('card-deadline-soon', status === 'soon');
+
+  const label = status
+    ? `Deadline ${date} (${DEADLINE_STATUS_LABELS[status]})`
+    : `Deadline ${date}`;
+  deadline.setAttribute('aria-label', label);
+  deadline.title = label;
+}
+
+// Bei geöffneter Seite regelmäßig prüfen, damit der Wechsel um Mitternacht greift
+setInterval(() => {
+  document
+    .querySelectorAll<HTMLElement>('.card-deadline')
+    .forEach(applyDeadlineStatus);
+}, 60_000);
+
 // json-server vergibt numerische IDs, DOM-IDs sind Strings -> per String vergleichen
 function findItem(id: string): Item | undefined {
   return allItems.find((item) => String(item.id) === id);
@@ -145,6 +197,8 @@ export function renderCardContent(card: HTMLElement, item: Item) {
       const deadline = document.createElement('div');
       deadline.className = 'card-deadline';
       deadline.textContent = item.date;
+      deadline.dataset.date = item.date;
+      applyDeadlineStatus(deadline);
       footer.appendChild(deadline);
     }
 

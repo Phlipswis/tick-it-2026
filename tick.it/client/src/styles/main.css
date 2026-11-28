@@ -16,7 +16,8 @@
   --text-color: rgb(122, 133, 156);
   --text-highlight: rgb(61, 180, 242);
   --text-highlight-white: rgb(237, 241, 245);
-  --priority-high: rgb(185, 28, 28);
+  --danger-color: #ef4444; /* Rot von Lösch-Buttons, Priorität High, abgelaufener Deadline */
+  --deadline-soon: rgb(250, 132, 5);
 }
 
 /* Light Mode */
@@ -28,7 +29,8 @@ body[data-theme='light'] {
   --text-color: rgb(122, 133, 156);
   --text-highlight: rgb(61, 180, 242);
   --text-highlight-white: rgb(237, 241, 245);
-  --priority-high: rgb(185, 28, 28);
+  --danger-color: #ef4444; /* Rot von Lösch-Buttons, Priorität High, abgelaufener Deadline */
+  --deadline-soon: rgb(250, 132, 5);
 }
 
 /* Dark Mode */
@@ -40,7 +42,8 @@ body[data-theme='dark'] {
   --text-color: rgb(159, 173, 189);
   --text-highlight: rgb(52, 154, 209);
   --text-highlight-white: rgb(237, 241, 245);
-  --priority-high: rgb(248, 113, 113);
+  --danger-color: #ef4444; /* Rot von Lösch-Buttons, Priorität High, abgelaufener Deadline */
+  --deadline-soon: rgb(250, 132, 5);
 }
 
 /* High Contrast Mode */
@@ -52,7 +55,8 @@ body[data-theme='high-contrast'] {
   --text-color: rgb(38, 52, 63);
   --text-highlight: rgb(0, 0, 0);
   --text-highlight-white: rgb(237, 241, 245);
-  --priority-high: rgb(140, 0, 0);
+  --danger-color: #ef4444; /* Rot von Lösch-Buttons, Priorität High, abgelaufener Deadline */
+  --deadline-soon: rgb(250, 132, 5);
 }
 
 /* ------------------------ */
