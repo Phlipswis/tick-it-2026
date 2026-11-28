@@ -1,6 +1,11 @@
 // ===== Imports =====
 import type { Board } from './item';
-import { fetchBoards, fetchCreateBoard, fetchDeleteBoard } from './api';
+import {
+  fetchBoards,
+  fetchCreateBoard,
+  fetchDeleteBoard,
+  fetchRenameBoard,
+} from './api';
 import { loadCards } from './board';
 
 // ===== Konstanten =====
@@ -20,6 +25,12 @@ const deleteBoardBtn = document.getElementById(
   'delete-board-btn',
 ) as HTMLButtonElement;
 const closeBoardBtn = document.getElementById('close-board-btn');
+const renameBoardForm = document.getElementById(
+  'rename-board-form',
+) as HTMLFormElement;
+const renameBoardInput = document.getElementById(
+  'rename-board-input',
+) as HTMLInputElement;
 
 // ===== State =====
 let boards: Board[] = [];
@@ -89,6 +100,9 @@ function renderBoardList() {
     boardList.appendChild(option);
   }
 
+  // Umbenennen-Feld mit dem aktuellen Namen vorbelegen
+  if (renameBoardInput) renameBoardInput.value = getCurrentBoard()?.name ?? '';
+
   // Das letzte Board kann nicht gelöscht werden
   if (deleteBoardBtn) {
     const isLast = boards.length <= 1;
@@ -140,6 +154,31 @@ function initBoardModalListeners() {
     } catch (error) {
       console.error('Error occured while creating board:', error);
       alert('Error occured while creating board, please try again.');
+    }
+  });
+
+  // Aktuelles Board umbenennen
+  renameBoardForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const board = getCurrentBoard();
+    const name = renameBoardInput?.value.trim() ?? '';
+    if (!board || !name) return;
+
+    // Unveränderter Name: nichts senden
+    if (name === board.name) {
+      closeBoardModal();
+      return;
+    }
+
+    try {
+      const updated = await fetchRenameBoard(board.id, name);
+      board.name = updated.name;
+      updateHeader();
+      renderBoardList();
+      closeBoardModal();
+    } catch (error) {
+      console.error('Error occured while renaming board:', error);
+      alert('Error occured while renaming board, please try again.');
     }
   });
 

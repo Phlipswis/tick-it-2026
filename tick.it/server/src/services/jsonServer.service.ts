@@ -160,6 +160,20 @@ export async function createBoard(name: string): Promise<Board> {
   });
 }
 
+// ===== UPDATE: Board umbenennen =====
+/**
+ * Renames a board.
+ * @param id - ID des Boards
+ * @param name - Neuer Name
+ * @returns The updated board
+ */
+export async function renameBoard(id: string, name: string): Promise<Board> {
+  return jsonServerRequest<Board>(`/boards/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ name }),
+  });
+}
+
 // ===== DELETE: Board inklusive aller Karten löschen =====
 /**
  * Deletes all items of a board first, then the board itself.

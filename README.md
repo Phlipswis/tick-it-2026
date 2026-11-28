@@ -54,3 +54,4 @@ tick.it ist eine webbasierte Kanban-Board-Anwendung zur Verwaltung von Aufgaben 
 - Fehlersuche mit Claude Sonnet 4.5
 - "Side AI Hustle" Branch Styling und Modal Interface erstellt mit Claude Sonnet 4.5
 - Tooling-Fixes mit Claude Opus 5.5
+- Unterstützung in der Codegenerierung mit Claude Opus 5.5

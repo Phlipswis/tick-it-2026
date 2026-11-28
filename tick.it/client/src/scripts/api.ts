@@ -114,6 +114,22 @@ export async function fetchCreateBoard(name: string): Promise<Board> {
   return (await response.json()) as Board;
 }
 
+// UPDATE: Board umbenennen
+export async function fetchRenameBoard(
+  id: number,
+  name: string,
+): Promise<Board> {
+  const response = await fetch(`${DEFAULT_URL}/api/boards/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  });
+  if (!response.ok) {
+    throw new Error(`Error renaming board: HTTP ${response.status}`);
+  }
+  return (await response.json()) as Board;
+}
+
 // DELETE: Board inklusive aller Karten löschen
 export async function fetchDeleteBoard(id: number): Promise<void> {
   const response = await fetch(`${DEFAULT_URL}/api/boards/${id}`, {

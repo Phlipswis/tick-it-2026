@@ -203,6 +203,22 @@
           ></div>
         </div>
 
+        <form id="rename-board-form" class="form-group">
+          <label for="rename-board-input">Rename current board</label>
+          <div class="board-create">
+            <input
+              type="text"
+              id="rename-board-input"
+              name="name"
+              required
+              maxlength="60"
+              placeholder="New board name..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn-submit">Save</button>
+          </div>
+        </form>
+
         <form id="board-form" class="form-group">
           <label for="board-name-input">Create new board</label>
           <div class="board-create">

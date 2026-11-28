@@ -19,6 +19,10 @@ boardRouter.get('/', boardController.getBoards);
 // Route: POST '/api/boards/'
 boardRouter.post('/', boardController.createBoard);
 
+// PATCH: Board umbenennen
+// Route: PATCH '/api/boards/:id'
+boardRouter.patch('/:id', boardController.renameBoard);
+
 // DELETE: Board inklusive aller Karten löschen
 // Route: DELETE '/api/boards/:id'
 boardRouter.delete('/:id', boardController.deleteBoard);

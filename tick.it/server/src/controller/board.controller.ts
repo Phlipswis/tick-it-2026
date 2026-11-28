@@ -3,6 +3,14 @@ import type { Request, Response } from 'express';
 import { JsonService } from '../services/jsonServer.service.ts';
 
 const MAX_NAME_LENGTH = 60;
+const NAME_ERROR = `Board name must be 1-${MAX_NAME_LENGTH} characters long`;
+
+// Boardnamen aus dem Request lesen: getrimmt, 1-60 Zeichen, sonst null
+function parseBoardName(body: unknown): string | null {
+  const raw = (body as { name?: unknown } | undefined)?.name;
+  const name = typeof raw === 'string' ? raw.trim() : '';
+  return name && name.length <= MAX_NAME_LENGTH ? name : null;
+}
 
 /**
  * Controller für Board-Requests
@@ -22,18 +30,42 @@ export class BoardController {
   // ===== POST: Neues Board erstellen =====
   public async createBoard(request: Request, response: Response) {
     try {
-      const name =
-        typeof request.body?.name === 'string' ? request.body.name.trim() : '';
-      if (!name || name.length > MAX_NAME_LENGTH) {
-        response.status(400).json({
-          message: `Board name must be 1-${MAX_NAME_LENGTH} characters long`,
-        });
+      const name = parseBoardName(request.body);
+      if (!name) {
+        response.status(400).json({ message: NAME_ERROR });
         return;
       }
       const board = await JsonService.createBoard(name);
       response.status(201).json(board);
     } catch (error) {
       console.error('POST Board Error:', error);
+      response
+        .status(500)
+        .json({ message: 'Internal server error', error: String(error) });
+    }
+  }
+
+  // ===== PATCH: Board umbenennen =====
+  public async renameBoard(request: Request, response: Response) {
+    try {
+      const { id } = request.params;
+      const name = parseBoardName(request.body);
+      if (!name) {
+        response.status(400).json({ message: NAME_ERROR });
+        return;
+      }
+
+      const boards = await JsonService.getAllBoards();
+      if (!boards.some((board) => String(board.id) === id)) {
+        response.status(404).json({ message: 'Board not found' });
+        return;
+      }
+
+      // Nur den Namen übernehmen, andere Felder aus dem Body ignorieren
+      const board = await JsonService.renameBoard(id, name);
+      response.status(200).json(board);
+    } catch (error) {
+      console.error('PATCH Board Error:', error);
       response
         .status(500)
         .json({ message: 'Internal server error', error: String(error) });
